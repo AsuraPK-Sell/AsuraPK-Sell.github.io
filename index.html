@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ราคาเอ็ม</title>
+<meta name="description" content="ราคาเอ็มและโปรไอเทม อัปเดตล่าสุด">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf6f1,#140f0e);--card:light-dark(#fff,#1f1817);--ink:light-dark(#1d1514,#f3ebe6);--mute:light-dark(#76655f,#a8968f);--line:light-dark(#eadfd7,#382c29);--red:#8f1d22;--gold:#f2c14e;--soft:light-dark(#f4ece5,#2a201e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:26px 18px 30px;border-bottom:4px solid var(--gold);text-align:center}
+h1{font:600 clamp(26px,6vw,38px)/1.1 Kanit,sans-serif;color:var(--gold);margin:0}
+.rate{display:inline-flex;align-items:center;gap:12px;margin-top:14px;background:rgba(0,0,0,.22);padding:10px 18px;border-radius:14px}
+.rate img{width:44px;height:44px;border-radius:50%}
+.rate b{font:700 clamp(30px,7vw,42px)/1 Kanit,sans-serif;color:#fff}
+.rate span{color:#f6d9d3;font-size:15px;text-align:left}
+main{max-width:640px;margin:auto;padding:22px 16px 50px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+h2{font:600 21px/1.2 Kanit,sans-serif;margin:0 0 10px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+input{font:700 20px Kanit,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;text-align:right;width:100%}
+input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.out{margin-top:6px;font:700 clamp(30px,8vw,46px)/1.1 Kanit,sans-serif;color:var(--red)}
+@media(prefers-color-scheme:dark){.out{color:var(--gold)}}
+.sm{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th{font-weight:600;color:var(--mute);font-size:14px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{font-family:Kanit,sans-serif;font-weight:600}
+tr.hl td{background:var(--soft)}
+.pd h2{margin-bottom:4px}.pp{font:700 30px Kanit,sans-serif;color:var(--red)}@media(prefers-color-scheme:dark){.pp{color:var(--gold)}}.it{display:flex;align-items:center;gap:10px;text-align:left}.it img{width:36px;height:36px;border-radius:8px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.chip{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:4px 12px 4px 4px;font-size:15px}.chip img{width:28px;height:28px;border-radius:50%}td input{width:68px;min-height:42px;font-size:16px;padding:6px 8px}.pd td,.pd th{padding:8px 4px;font-size:15px}.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font:600 18px Kanit,sans-serif}.tot b{font-size:26px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;justify-content:center;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}.tabs button{font:600 17px Kanit,sans-serif;min-height:44px;padding:8px 22px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.promo{background:linear-gradient(135deg,#8f1d22,#b8322f);color:#fff;border:0}.promo h2{color:var(--gold);font-size:24px}.tag{display:inline-block;background:var(--gold);color:#3a0d0f;font:700 13px Kanit,sans-serif;padding:2px 10px;border-radius:99px;margin-bottom:6px}.cd{font:600 20px Kanit,sans-serif;margin:4px 0 10px}.cd b{font-size:26px;color:var(--gold)}.pex{display:grid;gap:4px;font-size:16px}.pex>span{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding-top:4px}.pex s{opacity:.7;margin-left:6px}
+.note{text-align:center;font-size:17px;font-weight:600}
+@media(max-width:420px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1 id="name">ราคาเอ็ม</h1>
+<div class="rate"><img id="coin" alt="" hidden><div><b id="rate">–</b><br><span>บาท ต่อ 1M<span id="upd"></span></span></div></div>
+</header>
+<nav class="tabs"><button data-v="m" class="on">ราคาเอ็ม</button><button data-v="i">ไอเทม / โปร</button></nav>
+<main>
+<section class="card v-m promo" id="promo" hidden><div class="tag">โปรพิเศษ</div><h2 id="pTitle"></h2><div class="cd" id="pLeft"></div><div class="pex" id="pEx"></div></section>
+<section class="card v-m"><h2>ราคาเอ็ม — คำนวณ</h2>
+<div class="calc">
+<label>จ่าย (บาท)<input id="baht" inputmode="decimal" placeholder="เช่น 150"><span class="out" id="gotM">–</span><span class="sm">ได้ (M)</span></label>
+<label>อยากได้ (M)<input id="wantM" inputmode="decimal" placeholder="เช่น 100"><span class="out" id="payB">–</span><span class="sm">ต้องจ่าย (บาท)</span></label>
+</div></section>
+<section class="card v-m"><h2>ตารางราคาเอ็ม</h2>
+<table><thead><tr><th>จ่าย</th><th>ได้</th></tr></thead><tbody id="tb"><tr><td colspan="2" style="text-align:center">กำลังโหลด…</td></tr></tbody></table>
+</section>
+<div id="prods" class="v-i" style="display:grid;gap:18px" hidden></div><p class="v-i sm" id="noProd" hidden style="text-align:center">ตอนนี้ยังไม่มีโปรไอเทม</p>
+<p class="note" id="note"></p>
+</main>
+<script>
+(function(){
+var D={sell:1.5,step:50,max:1000};
+function num(v){var n=parseFloat(String(v).replace(/[,\s฿]/g,''));return isFinite(n)?n:0}
+function f(n,d){return Number(n).toLocaleString('th-TH',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function pOn(){return D.promo&&D.promo.end>Date.now()&&D.promo.rate>0}
+function gm(x){if(pOn()){var pm=Math.floor(x/D.promo.rate+1e-9);if(pm>=D.promo.min)return pm}return D.sell>0?Math.floor(x/D.sell+1e-9):0}
+function pay(m){if(pOn()&&m>=D.promo.min)return Math.ceil(m*D.promo.rate-1e-9);return Math.ceil(m*D.sell-1e-9)}
+function left(ms){var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return (d?'<b>'+d+'</b> วัน ':'')+'<b>'+h+'</b> ชม. <b>'+m+'</b> นาที <b>'+s+'</b> วิ'}
+function promoUI(){var el=$('promo');if(!pOn()){el.hidden=true;return}
+ if(view==='m')el.hidden=false;var P=D.promo;$('pTitle').textContent='ซื้อ '+f(P.min)+'M ขึ้นไป เรท '+f(P.rate,2)+' บาท/1M';
+ $('pLeft').innerHTML='หมดโปรในอีก '+left(P.end-Date.now());
+ var ex=$('pEx');ex.replaceChildren();[1,2,3,5].forEach(function(k){var m=P.min*k,sp=document.createElement('span'),a=document.createElement('span'),b=document.createElement('b');a.textContent=f(m)+' M';b.textContent='฿'+f(Math.ceil(m*P.rate-1e-9));var o=document.createElement('s');o.textContent='฿'+f(Math.ceil(m*D.sell-1e-9));var r=document.createElement('span');r.appendChild(b);r.appendChild(o);sp.appendChild(a);sp.appendChild(r);ex.appendChild(sp)})}
+var wasOn=false;setInterval(function(){var on=pOn();promoUI();if(wasOn&&!on)calc();wasOn=on},1000);
+function thDate(s){if(!s)return '';var a=s.split('-').map(Number);return ' · อัปเดต '+new Date(a[0],a[1]-1,a[2]).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}
+var $=function(id){return document.getElementById(id)};
+function table(){var b=num($('baht').value),rows=[],step=D.step>0?D.step:50,max=Math.min(D.max>0?D.max:1000,step*200);
+for(var x=step;x<=max+1e-9;x+=step){var tr=document.createElement('tr');if(x===b)tr.className='hl';
+var a=document.createElement('td');a.textContent='฿'+f(x);var c=document.createElement('td');var bb=document.createElement('b');bb.textContent=f(gm(x))+' M';c.appendChild(bb);tr.appendChild(a);tr.appendChild(c);rows.push(tr)}
+$('tb').replaceChildren.apply($('tb'),rows)}
+function calc(){var b=num($('baht').value),m=num($('wantM').value);
+$('gotM').textContent=b?f(gm(b))+' M':'–';$('payB').textContent=m?'฿'+f(pay(m)):'–';table()}
+$('baht').addEventListener('input',calc);$('wantM').addEventListener('input',calc);
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function img(src){var i=document.createElement('img');i.alt='';if(src)i.src=src;else i.hidden=true;return i}
+function prods(list){var box=$('prods');box.replaceChildren();(list||[]).forEach(function(pr){
+ var c=el('section','card pd');c.appendChild(el('h2',null,pr.name));
+ var pp=el('div','pp','฿'+f(pr.price));c.appendChild(pp);c.appendChild(el('div','sm','ราคายกเซต · ได้ตามนี้'));
+ var ch=el('div','chips');pr.items.forEach(function(it){var s=el('span','chip');s.appendChild(img(it.icon));s.appendChild(document.createTextNode(it.name+' ×'+f(it.qty)));ch.appendChild(s)});c.appendChild(ch);
+ if(pr.split&&pr.items.length){c.appendChild(el('h2',null,'ซื้อแยกชิ้น'));
+  var tb=el('table'),th=el('thead'),hr=el('tr');['ไอเทม','ชิ้นละ','จำนวน','รวม'].forEach(function(h,i){var x=el('th',null,h);if(!i)x.style.textAlign='left';hr.appendChild(x)});th.appendChild(hr);tb.appendChild(th);
+  var bd=el('tbody'),outs=[],tot=el('b',null,'฿0');
+  function sum(){var s=0;outs.forEach(function(o){var q=num(o.inp.value);var v=q*o.unit;o.td.textContent=q?'฿'+f(v,2):'–';s+=v});tot.textContent='฿'+f(Math.ceil(s-1e-9))}
+  pr.items.forEach(function(it){var tr=el('tr'),a=el('td'),d=el('div','it');d.appendChild(img(it.icon));d.appendChild(el('span',null,it.name));a.appendChild(d);a.style.textAlign='left';
+   var u=el('td',null,'฿'+f(it.unit,2)),qt=el('td'),inp=el('input');inp.inputMode='numeric';inp.placeholder='0';inp.setAttribute('aria-label','จำนวน '+it.name);qt.appendChild(inp);var r=el('td',null,'–');
+   tr.appendChild(a);tr.appendChild(u);tr.appendChild(qt);tr.appendChild(r);bd.appendChild(tr);outs.push({inp:inp,unit:it.unit,td:r});inp.addEventListener('input',sum)});
+  tb.appendChild(bd);var w=el('div');w.style.overflowX='auto';w.appendChild(tb);c.appendChild(w);
+  var tt=el('div','tot');tt.appendChild(el('span',null,'รวม (ปัดขึ้นเป็นบาท)'));tt.appendChild(tot);c.appendChild(tt);
+  c.appendChild(el('div','sm','ซื้อยกเซตคุ้มกว่าซื้อแยก'))}
+ box.appendChild(c)})}
+var view='m';
+function show(v){view=v;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+document.querySelectorAll('.v-m').forEach(function(e){e.hidden=v!=='m'});promoUI();
+var has=D.prods&&D.prods.length;$('prods').hidden=v!=='i'||!has;$('noProd').hidden=v!=='i'||!!has;window.scrollTo(0,0)}
+document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.v)});
+function apply(d){prods(d.prods);D=d;$('name').textContent=d.name;document.title=d.name+' · ราคาเอ็ม';$('rate').textContent=f(d.sell,2);$('upd').textContent=thDate(d.upd);$('note').textContent=d.note||'';
+if(d.coin){$('coin').src=d.coin;$('coin').hidden=false}calc();show(view)}
+var API='https://script.google.com/macros/s/AKfycby2Gkwb6pUHR2SicA3QClwzDYu9ypiWKJQuUFxnUiPM0qyV8c4ROh_2Ay9FrY65bbLFtA/exec';
+function load(){fetch(API+'?api=shop&t='+Date.now()).then(function(r){return r.json()}).then(apply).catch(function(){$('tb').innerHTML='';$('note').textContent='โหลดราคาไม่สำเร็จ ลองรีเฟรชอีกครั้ง'})}
+load();setInterval(load,5*60*1000);
+})();
+</script>
+</body>
+</html>
