@@ -48,6 +48,8 @@ tr.hl td{background:var(--soft)}
 .wheel{position:relative;width:min(300px,82vw);margin:8px auto 14px}.wheel svg{width:100%;height:auto;display:block;transition:transform 4.6s cubic-bezier(.15,.7,.15,1);filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
 .pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #1d1514;z-index:2}
 .wres{text-align:center;font:700 20px Kanit,sans-serif;min-height:34px;margin-top:10px;color:var(--red)}@media(prefers-color-scheme:dark){.wres{color:var(--gold)}}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.rc{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.rc img{width:72px;height:72px;border-radius:12px;background:#222}.rc b{font:600 15px Kanit,sans-serif;line-height:1.25}.rc .rp{font:700 20px Kanit,sans-serif;color:var(--red)}@media(prefers-color-scheme:dark){.rc .rp{color:var(--gold)}}.rc button{width:100%;margin-top:auto}.rc.out{opacity:.5}
+.fbbtn{display:flex!important;justify-content:center;background:#1877f2!important;color:#fff!important;width:100%;max-width:420px;margin:0 auto}.fbbtn[hidden]{display:none!important}
 .sp{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.wheel svg{transition:none}}
 .note{text-align:center;font-size:17px;font-weight:600}
@@ -76,7 +78,7 @@ body.hasbar main{padding-bottom:90px}
 <div class="calc">
 <label>จ่าย (บาท)<input id="baht" inputmode="decimal" placeholder="เช่น 150"><span class="out" id="gotM">–</span><span class="sm">ได้ (M)</span></label>
 <label>อยากได้ (M)<input id="wantM" inputmode="decimal" placeholder="เช่น 100"><span class="out" id="payB">–</span><span class="sm">ต้องจ่าย (บาท)</span></label>
-</div><div class="buy cartonly" hidden><button class="add" id="addM">ใส่ตะกร้า</button><span class="sm">ใช้จำนวน M ที่กรอก (หรือคิดจากเงินที่กรอก)</span></div></section>
+</div><div class="buy cartonly" hidden><button class="add" id="addM">ใส่ตะกร้า</button><span class="sm">กรอกเงิน = จ่ายเท่านั้น ได้ M ตามตาราง · หรือกรอกจำนวน M ที่อยากได้</span></div></section>
 <section class="card v-m"><details class="fold"><summary><h2>ตารางราคาเอ็ม</h2><span class="sm">ดูราคาทีละ 50 บาท</span><span class="chev" aria-hidden="true"></span></summary>
 <table><thead><tr><th>จ่าย</th><th>ได้</th></tr></thead><tbody id="tb"><tr><td colspan="2" style="text-align:center">กำลังโหลด…</td></tr></tbody></table></details>
 </section>
@@ -96,6 +98,7 @@ body.hasbar main{padding-bottom:90px}
 <button class="add" id="spinBtn" style="width:100%"></button><div class="wres" id="wRes"></div></div>
 <h2 style="margin-top:18px">รางวัลของฉัน</h2><div id="aSpins" class="sm"></div>
 <div class="buy"><button class="x" id="aLogout">ออกจากระบบ</button></div></div>
+<div id="rdBox" hidden><h2 style="margin-top:18px">แลกของด้วยแต้ม</h2><div class="rgrid" id="rGrid"></div></div>
 </section>
 <section class="card v-c" id="ck" hidden>
 <div id="step1"><h2>ตะกร้าของคุณ</h2><div id="lines"></div>
@@ -118,6 +121,7 @@ body.hasbar main{padding-bottom:90px}
 </div>
 <div class="okbox" id="okBox" hidden></div></section>
 <p class="note" id="note"></p>
+<a class="add fbbtn" id="fbFoot" target="_blank" rel="noopener" hidden>ทักแชทร้านทางเฟส</a>
 </main>
 <div class="bar" id="bar" hidden><div><span id="barTxt"></span><button class="add" id="goCk">ชำระเงิน</button></div></div>
 <div class="toast" id="toast"></div>
@@ -171,12 +175,12 @@ function keep(){try{localStorage.setItem('shop_cart',JSON.stringify(cart))}catch
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1800)}
 function prod(id){return (D.prods||[]).filter(function(p){return p.id===id})[0]}
 function payOn(){return !!D.pay}
-function lineInfo(l){if(l.k==='m')return{t:'เอ็ม '+f(l.m)+'M',v:pay(l.m)};var p=prod(l.id);if(!p)return null;
+function lineInfo(l){if(l.k==='m'&&l.baht){var gb=gm(l.baht);return gb>0?{t:'เอ็ม '+f(gb)+'M (จ่าย ฿'+f(l.baht)+')',v:l.baht}:null}if(l.k==='m')return{t:'เอ็ม '+f(l.m)+'M',v:pay(l.m)};var p=prod(l.id);if(!p)return null;
  if(l.k==='prod')return{t:p.name+' ×'+f(l.qty),v:p.price*l.qty};var it=p.items[l.ii];if(!it)return null;return{t:it.name+' ×'+f(l.qty)+' (แยกชิ้น)',v:it.unit*l.qty}}
 function cartTotal(){var s=0;cart.forEach(function(l){var i=lineInfo(l);if(i)s+=i.v});return Math.ceil(s-1e-9)}
 function used(k,id,ii){var q=0;cart.forEach(function(l){if(l.k===k&&l.id===id&&(k!=='piece'||l.ii===ii))q+=l.qty});return q}
 function addLine(l){var ex=cart.filter(function(x){return x.k===l.k&&x.id===l.id&&x.ii===l.ii&&l.k!=='m'})[0];
- if(l.k==='m'){var em=cart.filter(function(x){return x.k==='m'})[0];if(em)em.m+=l.m;else cart.push(l)}else if(ex)ex.qty+=l.qty;else cart.push(l);keep();bar();toast('ใส่ตะกร้าแล้ว')}
+ if(l.k==='m'){var em=cart.filter(function(x){return x.k==='m'&&!!x.baht===!!l.baht})[0];if(em){if(l.baht)em.baht+=l.baht;else em.m+=l.m}else cart.push(l)}else if(ex)ex.qty+=l.qty;else cart.push(l);keep();bar();toast('ใส่ตะกร้าแล้ว')}
 function bar(){cart=cart.filter(function(l){return lineInfo(l)});var on=payOn()&&(cart.length>0||!!CUR)&&view!=='c';$('bar').hidden=!on;document.body.classList.toggle('hasbar',on);
  if(on)$('barTxt').textContent=CUR?'คำสั่งซื้อ '+CUR.id+' รอชำระ':'ตะกร้า '+cart.length+' รายการ · ฿'+f(cartTotal());$('goCk').textContent=CUR?'ดูคำสั่งซื้อ':'ชำระเงิน'}
 var CUR=null;try{CUR=JSON.parse(localStorage.getItem('shop_order')||'null')}catch(x){}
@@ -186,14 +190,14 @@ function renderCk(){var on=!!CUR;$('step1').hidden=on;$('step2').hidden=!on;$('o
  $('ctot').textContent='฿'+f(cartTotal());acctUI();if(ME&&ME.game&&!$('game').value)$('game').value=ME.game;if(ME&&ME.contact&&!$('contact').value)$('contact').value=ME.contact;$('payBox').hidden=!cart.length;if(!cart.length)box.appendChild(el('p','sm','ตะกร้าว่าง — เลือกสินค้าจากแท็บด้านบน'))}
 function msgTxt(){return 'คำสั่งซื้อ '+CUR.id+'\nชื่อในเกม: '+CUR.game+'\nชื่อบัญชีผู้โอน: '+CUR.payer+'\nรายการ: '+CUR.text+'\nยอดโอน: ฿'+f(CUR.amount,2)}
 function renderO(){var c=CUR,qr=c.mode==='qr';$('oid').textContent=c.id;$('oid2').textContent=c.id;$('og').textContent=c.game;$('olist').textContent=c.text;$('oamt').textContent='฿'+f(c.amount,2);
- $('qrPart').hidden=!qr;$('chatPart').hidden=qr;var fb=c.fb||(D.pay&&D.pay.fb)||'';$('fbLink').hidden=!fb;if(fb)$('fbLink').href=fb;
+ $('qrPart').hidden=!qr;$('chatPart').hidden=qr;var fb=c.fb||(D.pay&&D.pay.fb)||'';$('fbLink').hidden=!fb;if(fb)$('fbLink').href=fb;$('fbLink').textContent='ทักแชทร้าน (ส่งเลขคำสั่งซื้อ)';
  if(qr){try{var q=qrcode(0,'M');q.addData(c.payload);q.make();$('qrImg').src=q.createDataURL(6,2)}catch(x){$('qrImg').alt='สร้าง QR ไม่ได้'}$('qrName').textContent=c.payName?'ชื่อบัญชี: '+c.payName:''}
  tick()}
 function tick(){if(!CUR||view!=='c')return;var ms=CUR.expires-Date.now();if(ms<=0){$('oexp').textContent='หมดเวลาแล้ว — ถ้าโอนไปแล้วให้ทักแชทร้านพร้อมสลิป';if(CUR.mode==='qr'){$('qrImg').style.opacity=.15}return}
  var m=Math.floor(ms/6e4),s2=Math.floor(ms%6e4/1e3);$('oexp').textContent=CUR.mode==='qr'?'QR หมดอายุในอีก '+m+' นาที '+('0'+s2).slice(-2)+' วินาที':'คำสั่งซื้อเปิดค้างไว้ '+Math.ceil(ms/36e5)+' ชั่วโมง';$('qrImg').style.opacity=1}
 setInterval(tick,1000);
 function readSlip(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=function(){cb('')};im.src=r.result};r.readAsDataURL(file)}
-$('addM').addEventListener('click',function(){var m=Math.floor(num($('wantM').value))||gm(num($('baht').value));if(m<1){toast('กรอกจำนวน M หรือเงินก่อน');return}addLine({k:'m',m:m})});
+$('addM').addEventListener('click',function(){var b=Math.floor(num($('baht').value)),m=Math.floor(num($('wantM').value));if(b>0){if(gm(b)<1){toast('จำนวนเงินน้อยเกินไป');return}addLine({k:'m',baht:b})}else if(m>0)addLine({k:'m',m:m});else toast('กรอกเงินหรือจำนวน M ก่อน')});
 $('goCk').addEventListener('click',function(){show('c')});
 function busyBtn(b,on,t){b.disabled=on;b.textContent=t}
 $('order').addEventListener('click',function(){var er=$('ckErr'),g=$('game').value.trim(),py=$('payer').value.trim(),ct=$('contact').value.trim();er.textContent='';
@@ -204,7 +208,7 @@ $('order').addEventListener('click',function(){var er=$('ckErr'),g=$('game').val
 $('sendSlip').addEventListener('click',function(){var er=$('ckErr2'),fl=$('slip').files[0];er.textContent='';if(!fl){er.textContent='กรุณาแนบรูปสลิป';return}
  var b=this;busyBtn(b,true,'กำลังส่ง…');readSlip(fl,function(b64){if(!b64){busyBtn(b,false,'ส่งสลิป');er.textContent='อ่านรูปสลิปไม่ได้';return}
   api('slip',{id:CUR.id,slip:b64},function(res){busyBtn(b,false,'ส่งสลิป');if(!res||!res.ok){er.textContent=(res&&res.error)||'ส่งไม่สำเร็จ';return}
-   var c=CUR;CUR=null;keepO();$('slip').value='';$('step2').hidden=true;var ok=$('okBox');ok.hidden=false;ok.replaceChildren(el('div',null,'ส่งสลิปแล้ว เลขที่'),el('div','oid',c.id),el('div','sm','ร้านจะตรวจสลิป (ชื่อผู้โอนต้องเป็น '+c.payer+') แล้วส่งของให้ "'+c.game+'" · แคปหน้านี้เก็บไว้'))},
+   var c=CUR;CUR=null;keepO();$('slip').value='';$('step2').hidden=true;var ok=$('okBox');ok.hidden=false;ok.replaceChildren(el('div',null,'ส่งสลิปแล้ว เลขที่'),el('div','oid',c.id),el('div','sm','ร้านจะตรวจสลิป (ชื่อผู้โอนต้องเป็น '+c.payer+') แล้วส่งของให้ "'+c.game+'" · แคปหน้านี้เก็บไว้'));var fb2=c.fb||(D.pay&&D.pay.fb);if(fb2){var a2=el('a','add fbbtn','ทักแชทร้านแจ้งเลข '+c.id);a2.href=fb2;a2.target='_blank';a2.rel='noopener';a2.style.marginTop='12px';ok.appendChild(a2)}},
   function(m){busyBtn(b,false,'ส่งสลิป');er.textContent=m||'ส่งไม่สำเร็จ ลองอีกครั้ง'})})});
 $('cpOrder').addEventListener('click',function(){var t=msgTxt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('คัดลอกแล้ว วางในแชทร้านได้เลย')},function(){prompt('คัดลอกข้อความนี้',t)})});
 $('newOrder').addEventListener('click',function(){if(this.dataset.arm){CUR=null;keepO();renderCk();this.textContent='ยกเลิก / สั่งใหม่';delete this.dataset.arm}else{this.dataset.arm=1;this.textContent='กดอีกครั้ง (ถ้าโอนแล้วอย่ายกเลิก)'}});
@@ -230,7 +234,14 @@ function wheelSVG(){var P=(D.wheel&&D.wheel.prizes)||[],n=P.length,sv=$('wsv');i
   h+='<text transform="rotate('+(a0+seg/2)+' 150 150) rotate(90 150 78)" x="150" y="82" text-anchor="middle" font-family="Kanit,sans-serif" font-size="'+(n>8?11:13)+'" font-weight="600" fill="'+tx[ci]+'"></text>'}
  h+='<circle cx="150" cy="150" r="146" fill="none" stroke="#3a0d0f" stroke-width="4"/><circle cx="150" cy="150" r="18" fill="#3a0d0f" stroke="#f2c14e" stroke-width="3"/>';sv.innerHTML=h;
  var ts=sv.querySelectorAll('text');for(var k=0;k<ts.length;k++){var lb=String(P[k]);ts[k].textContent=lb.length>14?lb.slice(0,13)+'…':lb}}
-function renderA(){var on=!!ME;$('aOut').hidden=on;$('aIn').hidden=!on;if(!on)return;$('aName').textContent=ME.user;$('aPts').textContent=f(ME.points);$('aRule').textContent='ยอดซื้อทุก ฿'+(D.per||100)+' = 1 แต้ม (ได้เมื่อร้านยืนยันคำสั่งซื้อ) · แต้มสะสมทั้งหมด '+f(ME.total||0);
+function renderRd(){var L=D.redeem||[],g=$('rGrid');$('rdBox').hidden=!L.length;g.replaceChildren();L.forEach(function(r){var so=r.stock!=null&&r.stock<=0,c=el('div','rc'+(so?' out':''));c.appendChild(img(r.icon));c.appendChild(el('b',null,r.name));if(r.type)c.appendChild(el('span','sm',r.type));
+ c.appendChild(el('div','rp',f(r.cost)+' แต้ม'));if(r.stock!=null)c.appendChild(el('span','sm',so?'หมดแล้ว':'เหลือ '+f(r.stock)));
+ var b=el('button','add',!ME?'เข้าสู่ระบบเพื่อแลก':so?'หมด':'แลก');b.disabled=so||(ME&&ME.points<r.cost);if(ME&&ME.points<r.cost&&!so)b.textContent='แต้มไม่พอ';
+ b.addEventListener('click',function(){if(!ME){window.scrollTo(0,0);$('aUser').focus();return}if(!b.dataset.arm){b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';return}
+  busyBtn(b,true,'กำลังแลก…');api('redeem',{token:TOK,id:r.id},function(x){if(!x||!x.ok){busyBtn(b,false,'แลก');delete b.dataset.arm;toast((x&&x.error)||'แลกไม่สำเร็จ');return}
+   toast('แลก '+x.name+' แล้ว — ร้านจะส่งให้');ME.points=x.points;if(x.stock!=null)r.stock=x.stock;acctUI();refreshMe();renderA()},function(m){busyBtn(b,false,'แลก');delete b.dataset.arm;toast(m||'แลกไม่สำเร็จ')})});
+ c.appendChild(b);g.appendChild(c)})}
+function renderA(){var on=!!ME;$('aOut').hidden=on;$('aIn').hidden=!on;renderRd();if(!on)return;$('aName').textContent=ME.user;$('aPts').textContent=f(ME.points);$('aRule').textContent='ยอดซื้อทุก ฿'+(D.per||100)+' = 1 แต้ม (ได้เมื่อร้านยืนยันคำสั่งซื้อ) · แต้มสะสมทั้งหมด '+f(ME.total||0);
  var W=D.wheel;$('wheelBox').hidden=!W;if(W){if(!spinning)wheelSVG();var c=W.cost;$('spinBtn').textContent='หมุนวงล้อ (ใช้ '+c+' แต้ม)';$('spinBtn').disabled=spinning||ME.points<c}
  var box=$('aSpins');box.replaceChildren();if(!ME.spins||!ME.spins.length){box.textContent='ยังไม่มี';return}
  ME.spins.forEach(function(x){var r=el('div','sp');r.appendChild(el('span',null,x.prize));r.appendChild(el('b',null,x.status));box.appendChild(r)})}
@@ -246,7 +257,7 @@ document.querySelectorAll('.v-m').forEach(function(e){e.hidden=v!=='m'});promoUI
 var has=D.prods&&D.prods.length;$('prods').hidden=v!=='i'||!has;$('noProd').hidden=v!=='i'||!!has;window.scrollTo(0,0)}
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.v)});
 function apply(d){D=d;prods(d.prods);$('name').textContent=d.name;document.title=d.name+' · ราคาเอ็ม';$('rate').textContent=f(d.sell,2);$('upd').textContent=thDate(d.upd);$('note').textContent=d.note||'';
-if(d.coin){$('coin').src=d.coin;$('coin').hidden=false}document.querySelectorAll('.cartonly').forEach(function(e){e.hidden=!payOn()});bar();acctUI();if(!apply.did){apply.did=1;refreshMe()}calc();show(view)}
+if(d.coin){$('coin').src=d.coin;$('coin').hidden=false}document.querySelectorAll('.cartonly').forEach(function(e){e.hidden=!payOn()});var fbu=d.pay&&d.pay.fb;$('fbFoot').hidden=!fbu;if(fbu)$('fbFoot').href=fbu;bar();acctUI();if(!apply.did){apply.did=1;refreshMe()}calc();show(view)}
 var API='https://script.google.com/macros/s/AKfycby2Gkwb6pUHR2SicA3QClwzDYu9ypiWKJQuUFxnUiPM0qyV8c4ROh_2Ay9FrY65bbLFtA/exec';
 function api(act,o,ok,bad){o.action=act;fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(ok).catch(function(){bad('ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง')})}
 function load(){fetch(API+'?api=shop&t='+Date.now()).then(function(r){return r.json()}).then(apply).catch(function(){$('tb').innerHTML='';$('note').textContent='โหลดราคาไม่สำเร็จ ลองรีเฟรชอีกครั้ง'})}
