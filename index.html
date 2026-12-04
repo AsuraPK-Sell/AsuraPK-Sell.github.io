@@ -37,6 +37,10 @@ tr.hl td{background:var(--soft)}
 .promo{background:linear-gradient(135deg,#8f1d22,#b8322f);color:#fff;border:0}.promo h2{color:var(--gold);font-size:24px}.tag{display:inline-block;background:var(--gold);color:#3a0d0f;font:700 13px Kanit,sans-serif;padding:2px 10px;border-radius:99px;margin-bottom:6px}.cd{font:600 20px Kanit,sans-serif;margin:4px 0 10px}.cd b{font-size:26px;color:var(--gold)}.pex{display:grid;gap:4px;font-size:16px}.pex>span{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding-top:4px}.pex s{opacity:.7;margin-left:6px}
 .stk{display:inline-block;margin:4px 0 2px;padding:2px 12px;border-radius:99px;background:#e7f6ee;color:#137a50;font:600 15px Kanit,sans-serif}.stk.out{background:#fde2e1;color:#8f1d22}.soldout .pp{text-decoration:line-through;opacity:.5}.soldout .chips,.soldout table{opacity:.5}
 .warnq{font-size:12px;color:#c2410c;text-align:right;min-height:0}
+.fold summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0}.fold summary .sm{margin-left:auto}
+.chev{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;transition:transform .2s}.chev::before{content:'';width:9px;height:9px;border-left:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateX(2px) rotate(45deg)}
+.fold[open] .chev{transform:rotate(-90deg)}.fold[open] summary{margin-bottom:8px}.fold summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
 .note{text-align:center;font-size:17px;font-weight:600}
 button.add{font:600 16px Kanit,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}button.add:disabled{opacity:.4;cursor:default}
 .buy{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.buy input{width:80px;min-height:44px;font-size:18px}
@@ -64,8 +68,8 @@ body.hasbar main{padding-bottom:90px}
 <label>จ่าย (บาท)<input id="baht" inputmode="decimal" placeholder="เช่น 150"><span class="out" id="gotM">–</span><span class="sm">ได้ (M)</span></label>
 <label>อยากได้ (M)<input id="wantM" inputmode="decimal" placeholder="เช่น 100"><span class="out" id="payB">–</span><span class="sm">ต้องจ่าย (บาท)</span></label>
 </div><div class="buy cartonly" hidden><button class="add" id="addM">ใส่ตะกร้า</button><span class="sm">ใช้จำนวน M ที่กรอก (หรือคิดจากเงินที่กรอก)</span></div></section>
-<section class="card v-m"><h2>ตารางราคาเอ็ม</h2>
-<table><thead><tr><th>จ่าย</th><th>ได้</th></tr></thead><tbody id="tb"><tr><td colspan="2" style="text-align:center">กำลังโหลด…</td></tr></tbody></table>
+<section class="card v-m"><details class="fold"><summary><h2>ตารางราคาเอ็ม</h2><span class="sm">ดูราคาทีละ 50 บาท</span><span class="chev" aria-hidden="true"></span></summary>
+<table><thead><tr><th>จ่าย</th><th>ได้</th></tr></thead><tbody id="tb"><tr><td colspan="2" style="text-align:center">กำลังโหลด…</td></tr></tbody></table></details>
 </section>
 <div id="prods" class="v-i" style="display:grid;gap:18px" hidden></div><p class="v-i sm" id="noProd" hidden style="text-align:center">ตอนนี้ยังไม่มีโปรไอเทม</p>
 <section class="card v-c" id="ck" hidden>
