@@ -80,6 +80,7 @@ tr.hl td{background:var(--soft)}
 .wli{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:5px 8px;font-size:13px;line-height:1.25;text-align:left}
 .wli img{width:28px;height:28px;border-radius:7px;background:#222;flex:none}.wno{font:700 12px Kanit,sans-serif;color:var(--mute);width:14px;flex:none;text-align:center}
 .wcoin{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff6d0,#f2c14e 55%,#b9831a);color:#6d1418;font:700 12px Kanit,sans-serif}
+.mob{border:1px dashed var(--line);border-radius:12px;padding:6px 12px;margin:12px 0}.mob summary .sm{margin-left:8px}.mobin{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0}.mobin img{width:190px;height:190px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:12px}
 .fbbtn{display:flex!important;justify-content:center;background:#1877f2!important;color:#fff!important;width:100%;max-width:420px;margin:0 auto}.fbbtn[hidden]{display:none!important}
 .sp{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#wsv{transition:none}}
@@ -149,6 +150,8 @@ body.hasbar main{padding-bottom:90px}
 <div class="wbox danger"><b>คำเตือน</b> QR นี้สำหรับคำสั่งซื้อ <b id="oid2"></b> เท่านั้น ร้านจะส่งของให้ชื่อในเกม <b id="og"></b> · ถ้ามีคนอื่นส่ง QR นี้ให้คุณโอนเพื่อซื้อของจากเขา <b>คือมิจฉาชีพ อย่าโอน</b></div>
 <label class="fld">แนบสลิปการโอน *<input type="file" id="slip" accept="image/png,image/jpeg,image/webp"></label>
 <div class="err" id="ckErr2"></div><button class="add" id="sendSlip" style="width:100%">ส่งสลิป</button></div>
+<details class="fold mob" id="mobBox"><summary><b>สลิปอยู่ในมือถือ?</b><span class="sm">เปิดคำสั่งซื้อนี้ในมือถือ</span><span class="chev" aria-hidden="true"></span></summary>
+<div class="mobin"><div class="sm">สแกน QR นี้ด้วยกล้องมือถือ จะเปิดคำสั่งซื้อเดิม (ยอดเดิม QR เดิม) แล้วแนบสลิปจากมือถือได้เลย</div><img id="oLinkQr" alt="QR ลิงก์คำสั่งซื้อ"><button class="add ghost" id="cpLink">คัดลอกลิงก์ส่งเข้ามือถือ</button><div class="sm">หรือส่งรูปสลิปทางแชทร้าน พร้อมเลขคำสั่งซื้อ ก็ได้</div></div></details>
 <div id="chatPart" class="wbox">ทักแชทร้านพร้อมเลขคำสั่งซื้อ ร้านจะส่ง QR ให้ในแชทหลังตรวจข้อมูล</div>
 <div class="buy"><button class="add ghost" id="cpOrder">คัดลอกรายละเอียด</button><a class="add ghost" id="fbLink" target="_blank" rel="noopener">เปิดแชทร้าน</a><button class="x" id="newOrder">ยกเลิก / สั่งใหม่</button></div>
 </div>
@@ -222,7 +225,9 @@ function renderCk(){var on=!!CUR;$('step1').hidden=on;$('step2').hidden=!on;$('o
  var box=$('lines');box.replaceChildren();cart.forEach(function(l,i){var inf=lineInfo(l);if(!inf)return;var r=el('div','ln');r.appendChild(el('span',null,inf.t));var rr=el('span');rr.appendChild(el('b',null,'฿'+f(inf.v,inf.v%1?2:0)));var x=el('button',null,'ลบ');x.addEventListener('click',function(){cart.splice(i,1);keep();bar();renderCk()});rr.appendChild(x);r.appendChild(rr);box.appendChild(r)});
  $('ctot').textContent='฿'+f(cartTotal());acctUI();if(ME&&ME.game&&!$('game').value)$('game').value=ME.game;if(ME&&ME.contact&&!$('contact').value)$('contact').value=ME.contact;$('payBox').hidden=!cart.length;if(!cart.length)box.appendChild(el('p','sm','ตะกร้าว่าง — เลือกสินค้าจากแท็บด้านบน'))}
 function msgTxt(){return 'คำสั่งซื้อ '+CUR.id+'\nชื่อในเกม: '+CUR.game+'\nชื่อบัญชีผู้โอน: '+CUR.payer+'\nรายการ: '+CUR.text+'\nยอดโอน: ฿'+f(CUR.amount,2)}
-function renderO(){var c=CUR,qr=c.mode==='qr';$('oid').textContent=c.id;$('oid2').textContent=c.id;$('og').textContent=c.game;$('olist').textContent=c.text;$('oamt').textContent='฿'+f(c.amount,2);
+function pageBase(){return typeof API==='undefined'?(D.url||''):location.href.split(/[?#]/)[0]}
+function orderLink(){return CUR&&CUR.key?pageBase()+'?o='+encodeURIComponent(CUR.id)+'&k='+encodeURIComponent(CUR.key):''}
+function renderO(){var c=CUR,qr=c.mode==='qr';var lk=orderLink();$('mobBox').hidden=!qr||!lk;if(qr&&lk){try{var q2=qrcode(0,'M');q2.addData(lk);q2.make();$('oLinkQr').src=q2.createDataURL(5,2)}catch(x){}}$('oid').textContent=c.id;$('oid2').textContent=c.id;$('og').textContent=c.game;$('olist').textContent=c.text;$('oamt').textContent='฿'+f(c.amount,2);
  $('qrPart').hidden=!qr;$('chatPart').hidden=qr;var fb=c.fb||(D.pay&&D.pay.fb)||'';$('fbLink').hidden=!fb;if(fb)$('fbLink').href=fb;$('fbLink').textContent='ทักแชทร้าน (ส่งเลขคำสั่งซื้อ)';
  if(qr){try{var q=qrcode(0,'M');q.addData(c.payload);q.make();$('qrImg').src=q.createDataURL(6,2)}catch(x){$('qrImg').alt='สร้าง QR ไม่ได้'}$('qrName').textContent=c.payName?'ชื่อบัญชี: '+c.payName:''}
  tick()}
@@ -240,9 +245,10 @@ $('order').addEventListener('click',function(){var er=$('ckErr'),g=$('game').val
   CUR=res;keepO();cart=[];keep();bar();renderCk();window.scrollTo(0,0);reload()},function(m){busyBtn(b,false,'สั่งซื้อ');er.textContent=m||'สั่งซื้อไม่สำเร็จ ลองอีกครั้ง'})});
 $('sendSlip').addEventListener('click',function(){var er=$('ckErr2'),fl=$('slip').files[0];er.textContent='';if(!fl){er.textContent='กรุณาแนบรูปสลิป';return}
  var b=this;busyBtn(b,true,'กำลังส่ง…');readSlip(fl,function(b64){if(!b64){busyBtn(b,false,'ส่งสลิป');er.textContent='อ่านรูปสลิปไม่ได้';return}
-  api('slip',{id:CUR.id,slip:b64},function(res){busyBtn(b,false,'ส่งสลิป');if(!res||!res.ok){er.textContent=(res&&res.error)||'ส่งไม่สำเร็จ';return}
+  api('slip',{id:CUR.id,k:CUR.key||'',slip:b64},function(res){busyBtn(b,false,'ส่งสลิป');if(!res||!res.ok){er.textContent=(res&&res.error)||'ส่งไม่สำเร็จ';return}
    var c=CUR;CUR=null;keepO();$('slip').value='';$('step2').hidden=true;var ok=$('okBox');ok.hidden=false;ok.replaceChildren(el('div',null,'ส่งสลิปแล้ว เลขที่'),el('div','oid',c.id),el('div','sm','ร้านจะตรวจสลิป (ชื่อผู้โอนต้องเป็น '+c.payer+') แล้วส่งของให้ "'+c.game+'" · แคปหน้านี้เก็บไว้'));var fb2=c.fb||(D.pay&&D.pay.fb);if(fb2){var a2=el('a','add fbbtn','ทักแชทร้านแจ้งเลข '+c.id);a2.href=fb2;a2.target='_blank';a2.rel='noopener';a2.style.marginTop='12px';ok.appendChild(a2)}},
   function(m){busyBtn(b,false,'ส่งสลิป');er.textContent=m||'ส่งไม่สำเร็จ ลองอีกครั้ง'})})});
+$('cpLink').addEventListener('click',function(){var t=orderLink();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('คัดลอกลิงก์แล้ว ส่งเข้ามือถือได้เลย')},function(){prompt('คัดลอกลิงก์นี้',t)})});
 $('cpOrder').addEventListener('click',function(){var t=msgTxt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('คัดลอกแล้ว วางในแชทร้านได้เลย')},function(){prompt('คัดลอกข้อความนี้',t)})});
 $('newOrder').addEventListener('click',function(){if(this.dataset.arm){CUR=null;keepO();renderCk();this.textContent='ยกเลิก / สั่งใหม่';delete this.dataset.arm}else{this.dataset.arm=1;this.textContent='กดอีกครั้ง (ถ้าโอนแล้วอย่ายกเลิก)'}});
 var TOK='';try{TOK=localStorage.getItem('shop_tok')||''}catch(x){}
@@ -316,13 +322,17 @@ function doSpin(){if(spinning||!ME)return;spinning=true;$('spinBtn').disabled=tr
   setTimeout(function(){spinning=false;ME.points=r.points;$('aPts').textContent=f(r.points);acctUI();$('wRes').textContent=r.none?r.prize:'ได้รับ: '+r.prize;wModal(r);refreshMe()},window.matchMedia('(prefers-reduced-motion: reduce)').matches?50:5000)},
  function(m){spinning=false;$('wRes').textContent=m||'หมุนไม่สำเร็จ';renderA()})}
 $('spinBtn').addEventListener('click',doSpin);document.querySelectorAll('#rdTabs button').forEach(function(b){b.addEventListener('click',function(){rdF=b.dataset.rf;renderRd()})});$('hub').addEventListener('click',doSpin);
+function getParams(cb){try{if(window.google&&google.script&&google.script.url){google.script.url.getLocation(function(l){cb((l&&l.parameter)||{})});return}}catch(x){}var o={};new URLSearchParams(location.search).forEach(function(v,k){o[k]=v});cb(o)}
+function openFromLink(){getParams(function(p){if(!p.o||!p.k)return;api('order',{id:p.o,k:p.k},function(r){if(!r||!r.ok){toast((r&&r.error)||'เปิดคำสั่งซื้อไม่สำเร็จ');return}
+ if(r.status==='รอชำระ'){CUR=r;keepO();show('c');return}
+ show('c');$('step1').hidden=true;$('step2').hidden=true;var ok=$('okBox');ok.hidden=false;ok.replaceChildren(el('div',null,'คำสั่งซื้อ'),el('div','oid',r.id),el('div','sm','สถานะ: '+r.status+(r.status==='รอตรวจ'?' — ส่งสลิปแล้ว รอร้านตรวจ':r.status==='หมดเวลา'?' — ถ้าโอนไปแล้ว ทักแชทร้านพร้อมสลิป':'')))},function(m){toast(m||'เปิดคำสั่งซื้อไม่สำเร็จ')})})}
 var view='m';
 function show(v){view=v;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
 document.querySelectorAll('.v-m').forEach(function(e){e.hidden=v!=='m'});promoUI();$('ck').hidden=v!=='c';$('acc').hidden=v!=='a';if(v==='a')renderA();bar();if(v==='c'){renderCk()}
 var has=D.prods&&D.prods.length;$('prods').hidden=v!=='i'||!has;$('noProd').hidden=v!=='i'||!!has;window.scrollTo(0,0)}
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.v)});
 function apply(d){D=d;prods(d.prods);$('name').textContent=d.name;document.title=d.name+' · ราคาเอ็ม';$('rate').textContent=f(d.sell,2);$('upd').textContent=thDate(d.upd);$('note').textContent=d.note||'';
-if(d.coin){$('coin').src=d.coin;$('coin').hidden=false}document.querySelectorAll('.cartonly').forEach(function(e){e.hidden=!payOn()});var fbu=d.pay&&d.pay.fb;$('fbFoot').hidden=!fbu;if(fbu)$('fbFoot').href=fbu;bar();acctUI();if(!apply.did){apply.did=1;refreshMe()}calc();show(view)}
+if(d.coin){$('coin').src=d.coin;$('coin').hidden=false}document.querySelectorAll('.cartonly').forEach(function(e){e.hidden=!payOn()});var fbu=d.pay&&d.pay.fb;$('fbFoot').hidden=!fbu;if(fbu)$('fbFoot').href=fbu;bar();acctUI();if(!apply.did){apply.did=1;refreshMe();openFromLink()}calc();show(view)}
 var API='https://script.google.com/macros/s/AKfycby2Gkwb6pUHR2SicA3QClwzDYu9ypiWKJQuUFxnUiPM0qyV8c4ROh_2Ay9FrY65bbLFtA/exec';
 function api(act,o,ok,bad){o.action=act;fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(ok).catch(function(){bad('ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง')})}
 function load(){fetch(API+'?api=shop&t='+Date.now()).then(function(r){return r.json()}).then(apply).catch(function(){$('tb').innerHTML='';$('note').textContent='โหลดราคาไม่สำเร็จ ลองรีเฟรชอีกครั้ง'})}
