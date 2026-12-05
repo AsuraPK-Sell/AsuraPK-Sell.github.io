@@ -147,6 +147,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)!imp
 .mktools select{flex:none;min-width:130px}
 .mkbar{border-top:1px solid var(--line);padding-top:10px}
 .mleft{display:inline-flex;align-items:center;gap:7px;margin:2px 0 12px;padding:6px 12px;border-radius:99px;background:#e9f6ec;color:#1d6b33;font-size:14px;border:1px solid #bfe3c8}.mleft b{font:700 16px Kanit,sans-serif}.mleft .dot{width:8px;height:8px;border-radius:99px;background:#2e9b4f}.mleft.low{background:#fff4d6;color:#8a5a00;border-color:#f0d58a}.mleft.low .dot{background:#e0a000}.mleft.out{background:#fde8e8;color:#9b1c1c;border-color:#f3b9b9}.mleft.out .dot{background:#c62828}
+.pfull{display:grid;gap:8px;margin:10px 0 4px}.pfull img{width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#141010;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -251,6 +252,7 @@ function img(src,full){var i=document.createElement('img');i.alt='';if(src){i.sr
 function prods(list){var box=$('prods');box.replaceChildren();(list||[]).forEach(function(pr){
  var c=el('section','card pd');c.appendChild(el('h2',null,pr.name));
  var pp=el('div','pp','฿'+f(pr.price));c.appendChild(pp);if(pr.stock!=null){var so=pr.stock<=0;c.appendChild(el('div','stk'+(so?' out':''),so?'สินค้าหมดแล้ว':'เหลือ '+f(pr.stock)+(pr.items.length===1&&pr.items[0].qty===1?' ชิ้น':' เซต')));if(so)c.classList.add('soldout')}c.appendChild(el('div','sm',pr.items.length===1&&pr.items[0].qty===1?'ราคาต่อชิ้น':'ราคายกเซต · ได้ตามนี้'));
+ var fulls=pr.items.filter(function(it){return it.full});if(fulls.length){var pv=el('div','pfull');fulls.slice(0,3).forEach(function(it){var im=el('img','zoom');imgFb(im);im.loading='lazy';im.alt=it.name;im.src=it.full;im.dataset.full=it.full;pv.appendChild(im)});c.appendChild(pv)}
  var ch=el('div','chips');pr.items.forEach(function(it){var s=el('span','chip');s.appendChild(img(it.icon,it.full));s.appendChild(document.createTextNode(it.name+' ×'+f(it.qty)));ch.appendChild(s)});c.appendChild(ch);
  var single=pr.items.length===1&&pr.items[0].qty===1;
  if(payOn()&&!(pr.stock!=null&&pr.stock<=0)){var bw=el('div','buy'),qi=el('input');qi.inputMode='numeric';qi.value='1';qi.maxLength=4;qi.setAttribute('aria-label','จำนวน');var ab=el('button','add',single?'ใส่ตะกร้า':'ใส่ตะกร้า (ยกเซต)');
