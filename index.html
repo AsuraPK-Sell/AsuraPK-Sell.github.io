@@ -225,6 +225,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)!imp
 (function(){
 var D={sell:1.5,step:50,max:1000};
 function num(v){var n=parseFloat(String(v).replace(/[,\s฿]/g,''));return isFinite(n)?n:0}
+function fp(n){return Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2})}
 function f(n,d){return Number(n).toLocaleString('th-TH',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 function pOn(){return D.promo&&D.promo.end>Date.now()&&D.promo.rate>0}
 function gm(x){if(pOn()){var pm=Math.floor(x/D.promo.rate+1e-9);if(pm>=D.promo.min)return pm}return D.sell>0?Math.floor(x/D.sell+1e-9):0}
@@ -314,7 +315,7 @@ $('newOrder').addEventListener('click',function(){if(this.dataset.arm){CUR=null;
 var TOK='';try{TOK=localStorage.getItem('shop_tok')||''}catch(x){}
 var ME=null,amode='login',rot=0,spinning=false;
 function keepT(){try{if(TOK)localStorage.setItem('shop_tok',TOK);else localStorage.removeItem('shop_tok')}catch(x){}}
-function acctUI(){var on=payOn();$('acct').hidden=!on;$('tabA').hidden=!on;$('acct').textContent=ME?ME.user+' · '+f(ME.points)+' แต้ม':'เข้าสู่ระบบ';
+function acctUI(){var on=payOn();$('acct').hidden=!on;$('tabA').hidden=!on;$('acct').textContent=ME?ME.user+' · '+fp(ME.points)+' แต้ม':'เข้าสู่ระบบ';
  var h=$('ptHint');if(h){var per=D.per||100;h.textContent=ME?('ยอด ฿'+per+' = 1 แต้ม · คำสั่งซื้อนี้จะได้ '+f(Math.floor(cartTotal()/per))+' แต้ม เข้าบัญชี '+ME.user+' เมื่อร้านยืนยัน'):('เข้าสู่ระบบก่อนสั่ง เพื่อสะสมแต้ม (ทุก ฿'+per+' = 1 แต้ม) ไว้หมุนวงล้อ — กดปุ่มมุมขวาบน')}}
 function refreshMe(cb){MKMINE=null;if(!TOK){ME=null;acctUI();if(cb)cb();return}api('me',{token:TOK},function(r){if(r&&r.ok){ME=r}else{ME=null;TOK='';keepT()}acctUI();if(view==='a')renderA();if(cb)cb()},function(){acctUI();if(cb)cb()})}
 function setAM(m){amode=m;document.querySelectorAll('[data-am]').forEach(function(b){b.classList.toggle('on',b.dataset.am===m)});$('regOnly').hidden=m!=='reg';$('aGo').textContent=m==='reg'?'สมัครสมาชิก':'เข้าสู่ระบบ';$('aPass').autocomplete=m==='reg'?'new-password':'current-password';$('aErr').textContent=''}
@@ -352,7 +353,7 @@ function wheelSVG(){var P=((D.wheel&&D.wheel.prizes)||[]).map(wp),n=P.length,sv=
 function wModal(r){var P=wp(D.wheel.prizes[r.index]||{name:r.prize}),m=el('div','wmodal'),b=el('div');
  if(P.icon){var im=img(P.icon);b.appendChild(im)}else if(r.back>0){b.appendChild(el('div','ptx','+'+r.back))}else b.appendChild(el('div','ptx',r.none?'↻':'★'));
  b.appendChild(el('div','big',r.none?r.prize:'ได้รับ '+r.prize));
- b.appendChild(el('div','sm',r.none?'ไว้ลุ้นใหม่ครั้งหน้านะ':r.back>0?'เติม '+r.back+' แต้มเข้าบัญชีแล้ว · คงเหลือ '+f(r.points)+' แต้ม':'ร้านจะส่งให้ทางชื่อในเกม / แชท · ดูได้ที่ “รางวัลของฉัน”'));
+ b.appendChild(el('div','sm',r.none?'ไว้ลุ้นใหม่ครั้งหน้านะ':r.back>0?'เติม '+r.back+' แต้มเข้าบัญชีแล้ว · คงเหลือ '+fp(r.points)+' แต้ม':'ร้านจะส่งให้ทางชื่อในเกม / แชท · ดูได้ที่ “รางวัลของฉัน”'));
  var ok=el('button','add','ตกลง');ok.style.cssText='width:100%;margin-top:16px';ok.addEventListener('click',function(){m.remove()});b.appendChild(ok);m.appendChild(b);
  m.addEventListener('click',function(e){if(e.target===m)m.remove()});document.body.appendChild(m);ok.focus()}
 var rdF='all';
@@ -363,23 +364,23 @@ function renderRd(){var L=(D.redeem||[]).slice().sort(function(a,b){return a.cos
   var top=el('div','rtop');top.appendChild(img(r.icon));if(r.stock!=null)top.appendChild(el('span','rst'+(so?' z':''),so?'หมด':'เหลือ '+f(r.stock)));c.appendChild(top);
   var bd=el('div','rbody');bd.appendChild(el('b','rnm',r.name));if(r.type)bd.appendChild(el('span','rty',r.type));
   var pill=el('div','rp');pill.appendChild(el('span','rpv',f(r.cost)));pill.appendChild(el('span',null,' แต้ม'));bd.appendChild(pill);
-  if(ME&&!so&&!can){var need=r.cost-ME.points,bar=el('div','rbar'),fil=el('i');fil.style.width=Math.max(4,Math.min(100,ME.points/r.cost*100))+'%';bar.appendChild(fil);bd.appendChild(bar);bd.appendChild(el('span','rneed','ขาดอีก '+f(need)+' แต้ม'))}
+  if(ME&&!so&&!can){var need=r.cost-ME.points,bar=el('div','rbar'),fil=el('i');fil.style.width=Math.max(4,Math.min(100,ME.points/r.cost*100))+'%';bar.appendChild(fil);bd.appendChild(bar);bd.appendChild(el('span','rneed','ขาดอีก '+fp(need)+' แต้ม'))}
   var b=el('button','add rbtn',!ME?'เข้าสู่ระบบเพื่อแลก':so?'หมดแล้ว':can?'แลกเลย':'แต้มยังไม่พอ');b.disabled=so||(!!ME&&!can);
   b.addEventListener('click',function(){if(!ME){window.scrollTo({top:0,behavior:'smooth'});$('aUser').focus();return}if(!b.dataset.arm){b.dataset.arm=1;b.textContent='ยืนยันใช้ '+f(r.cost)+' แต้ม';b.classList.add('arm');return}
    busyBtn(b,true,'กำลังแลก…');api('redeem',{token:TOK,id:r.id},function(x){if(!x||!x.ok){busyBtn(b,false,'แลกเลย');delete b.dataset.arm;b.classList.remove('arm');toast((x&&x.error)||'แลกไม่สำเร็จ');return}
     ME.points=x.points;if(x.stock!=null)r.stock=x.stock;acctUI();rdModal(r,x);refreshMe();renderA()},function(m){busyBtn(b,false,'แลกเลย');delete b.dataset.arm;b.classList.remove('arm');toast(m||'แลกไม่สำเร็จ')})});
   bd.appendChild(b);c.appendChild(bd);g.appendChild(c)});
  if(!shown)g.appendChild(el('p','sm','ยังไม่มีของที่แต้มพอแลก — สะสมแต้มเพิ่มได้จากการสั่งซื้อ'))}
-function rdModal(r,x){var m=el('div','wmodal'),b=el('div');b.appendChild(img(r.icon));b.appendChild(el('div','big','แลก '+x.name+' แล้ว'));b.appendChild(el('div','sm','ร้านจะส่งให้ทางชื่อในเกม / แชท · เหลือ '+f(x.points)+' แต้ม'));
+function rdModal(r,x){var m=el('div','wmodal'),b=el('div');b.appendChild(img(r.icon));b.appendChild(el('div','big','แลก '+x.name+' แล้ว'));b.appendChild(el('div','sm','ร้านจะส่งให้ทางชื่อในเกม / แชท · เหลือ '+fp(x.points)+' แต้ม'));
  var ok=el('button','add','ตกลง');ok.style.cssText='width:100%;margin-top:16px';ok.addEventListener('click',function(){m.remove()});b.appendChild(ok);m.appendChild(b);m.addEventListener('click',function(e){if(e.target===m)m.remove()});document.body.appendChild(m);ok.focus()}
-function renderA(){var on=!!ME;$('aOut').hidden=on;$('aIn').hidden=!on;renderRd();if(!on)return;$('aName').textContent=ME.user;$('aPts').textContent=f(ME.points);$('aRule').textContent='ยอดซื้อทุก ฿'+(D.per||100)+' = 1 แต้ม (ได้เมื่อร้านยืนยันคำสั่งซื้อ) · แต้มสะสมทั้งหมด '+f(ME.total||0);
- var W=D.wheel;$('wheelBox').hidden=!W;if(W){if(!spinning)wheelSVG();var c=W.cost;$('spinBtn').textContent=ME.points<c?'แต้มไม่พอ (ต้องใช้ '+c+' แต้ม)':'หมุนวงล้อ (ใช้ '+c+' แต้ม)';$('spinBtn').disabled=spinning||ME.points<c;$('hub').disabled=spinning||ME.points<c;$('wCost').textContent='หมุนครั้งละ '+c+' แต้ม · คุณมี '+f(ME.points)+' แต้ม'}
+function renderA(){var on=!!ME;$('aOut').hidden=on;$('aIn').hidden=!on;renderRd();if(!on)return;$('aName').textContent=ME.user;$('aPts').textContent=fp(ME.points);$('aRule').textContent='ยอดซื้อทุก ฿'+(D.per||100)+' = 1 แต้ม คิดตามยอดจริง เช่น ฿'+((D.per||100)/2)+' = 0.5 แต้ม (ได้เมื่อร้านยืนยันคำสั่งซื้อ) · แต้มสะสมทั้งหมด '+fp(ME.total||0);
+ var W=D.wheel;$('wheelBox').hidden=!W;if(W){if(!spinning)wheelSVG();var c=W.cost;$('spinBtn').textContent=ME.points<c?'แต้มไม่พอ (ต้องใช้ '+c+' แต้ม)':'หมุนวงล้อ (ใช้ '+c+' แต้ม)';$('spinBtn').disabled=spinning||ME.points<c;$('hub').disabled=spinning||ME.points<c;$('wCost').textContent='หมุนครั้งละ '+c+' แต้ม · คุณมี '+fp(ME.points)+' แต้ม'}
  var box=$('aSpins');box.replaceChildren();if(!ME.spins||!ME.spins.length){box.textContent='ยังไม่มี';return}
  ME.spins.forEach(function(x){var r=el('div','sp');r.appendChild(el('span',null,x.prize));r.appendChild(el('b',null,x.status));box.appendChild(r)})}
 function doSpin(){if(spinning||!ME)return;spinning=true;$('spinBtn').disabled=true;$('hub').disabled=true;$('wRes').textContent='';
  api('spin',{token:TOK},function(r){if(!r||!r.ok){spinning=false;$('wRes').textContent=(r&&r.error)||'หมุนไม่สำเร็จ';renderA();return}
   var n=D.wheel.prizes.length,seg=360/n,base=rot-(rot%360);rot=base+360*7+(360-(r.index+0.5)*seg)+(Math.random()-.5)*seg*.55;$('wsv').style.transform='rotate('+rot+'deg)';
-  setTimeout(function(){spinning=false;ME.points=r.points;$('aPts').textContent=f(r.points);acctUI();$('wRes').textContent=r.none?r.prize:'ได้รับ: '+r.prize;wModal(r);refreshMe()},window.matchMedia('(prefers-reduced-motion: reduce)').matches?50:5000)},
+  setTimeout(function(){spinning=false;ME.points=r.points;$('aPts').textContent=fp(r.points);acctUI();$('wRes').textContent=r.none?r.prize:'ได้รับ: '+r.prize;wModal(r);refreshMe()},window.matchMedia('(prefers-reduced-motion: reduce)').matches?50:5000)},
  function(m){spinning=false;$('wRes').textContent=m||'หมุนไม่สำเร็จ';renderA()})}
 $('spinBtn').addEventListener('click',doSpin);document.querySelectorAll('#rdTabs button').forEach(function(b){b.addEventListener('click',function(){rdF=b.dataset.rf;renderRd()})});$('hub').addEventListener('click',doSpin);
 function getParams(cb){try{if(window.google&&google.script&&google.script.url){google.script.url.getLocation(function(l){cb((l&&l.parameter)||{})});return}}catch(x){}var o={};new URLSearchParams(location.search).forEach(function(v,k){o[k]=v});cb(o)}
