@@ -148,12 +148,22 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)!imp
 .mkbar{border-top:1px solid var(--line);padding-top:10px}
 .mleft{display:inline-flex;align-items:center;gap:7px;margin:2px 0 12px;padding:6px 12px;border-radius:99px;background:#e9f6ec;color:#1d6b33;font-size:14px;border:1px solid #bfe3c8}.mleft b{font:700 16px Kanit,sans-serif}.mleft .dot{width:8px;height:8px;border-radius:99px;background:#2e9b4f}.mleft.low{background:#fff4d6;color:#8a5a00;border-color:#f0d58a}.mleft.low .dot{background:#e0a000}.mleft.out{background:#fde8e8;color:#9b1c1c;border-color:#f3b9b9}.mleft.out .dot{background:#c62828}
 .pfull{display:grid;gap:8px;margin:10px 0 4px}.pfull img{width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#141010;border:1px solid var(--line)}
+.acct{background:#f5c542!important;color:#3a1608!important;border:0!important;font:700 15px Kanit,sans-serif!important;padding:8px 16px!important;min-height:40px;box-shadow:0 2px 8px rgba(0,0,0,.25)}.acct.in{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none}
+.joinbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;width:100%;border:0;background:#fff4d6;color:#6b4200;padding:10px 14px;font:500 14px Sarabun,Kanit,sans-serif;cursor:pointer;border-bottom:1px solid #f0d58a}.joinbar b{font:700 14px Kanit,sans-serif;color:#8b1a1a;white-space:nowrap}
+.sptog{width:100%;margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:transparent;font:600 15px Kanit,sans-serif;color:var(--ac,#8b1a1a);cursor:pointer}.sptog.on{border-style:solid;background:rgba(139,26,26,.05)}
+.split{margin-top:8px}.pli{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.pli.pick{background:rgba(245,197,66,.12);border-radius:8px}
+.pic img{width:40px;height:40px;object-fit:contain}.pln{min-width:0}.pln b{display:block;font-weight:600;font-size:15px;line-height:1.3}.pln small{color:var(--mut,#7a6a60);font-size:13px}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.step button{width:36px;height:40px;border:0;background:#f6efe6;font:700 20px Kanit,sans-serif;color:#5a2a1a;cursor:pointer}.step button:disabled{opacity:.4}.step input{width:52px;height:40px;border:0;text-align:center;font:600 16px Kanit,sans-serif;padding:0;background:#fff;border-radius:0;min-height:0}
+.plt{min-width:64px;text-align:right;font:600 15px Kanit,sans-serif;color:#8b1a1a}
+.spbar{position:sticky;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#2b1a14;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:2}.spbar small{display:block;font-size:12px;opacity:.8}.spbar b{font:700 24px Kanit,sans-serif;color:#f5c542}.spbar .add{margin:0;flex:none;padding:10px 18px}
+@media(max-width:520px){.pli{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"i n n" "i s t"}.pli .pic{grid-area:i;align-self:start}.pli .pln{grid-area:n}.pli .step{grid-area:s;justify-self:start}.pli .plt{grid-area:t}}
 </style>
 </head>
 <body>
 <header><button class="acct" id="acct" hidden></button><h1 id="name">ราคาเอ็ม</h1>
 <div class="rate"><img id="coin" alt="" hidden><div><b id="rate">–</b><br><span>บาท ต่อ 1M<span id="upd"></span></span></div></div>
 </header>
+<button class="joinbar" id="joinBar" type="button" hidden><span>🎁 สมัครสมาชิกฟรี สะสมแต้มทุกการซื้อ แลกของ/หมุนวงล้อได้</span><b>เข้าสู่ระบบ / สมัคร →</b></button>
 <nav class="tabs"><button data-v="m" class="on">ราคาเอ็ม</button><button data-v="i">ไอเทม</button><button data-v="k" id="tabK" hidden>ฝากขาย</button><button data-v="a" id="tabA" hidden>สะสมแต้ม</button></nav>
 <main>
 <section class="card v-m promo" id="promo" hidden><div class="tag">โปรพิเศษ</div><h2 id="pTitle"></h2><div class="cd" id="pLeft"></div><div class="pex" id="pEx"></div></section>
@@ -258,17 +268,20 @@ function prods(list){var box=$('prods');box.replaceChildren();(list||[]).forEach
  if(payOn()&&!(pr.stock!=null&&pr.stock<=0)){var bw=el('div','buy'),qi=el('input');qi.inputMode='numeric';qi.value='1';qi.maxLength=4;qi.setAttribute('aria-label','จำนวน');var ab=el('button','add',single?'ใส่ตะกร้า':'ใส่ตะกร้า (ยกเซต)');
   ab.addEventListener('click',function(){var q=parseInt(String(qi.value).replace(/[^0-9]/g,''),10)||0;if(q<1){toast('ใส่จำนวนก่อน');return}var mx=pr.stock!=null?pr.stock-used('prod',pr.id):99999;if(q>mx){toast(mx>0?'เหลือให้สั่งได้อีก '+mx:'เลือกครบจำนวนที่มีแล้ว');return}addLine({k:'prod',id:pr.id,qty:q})});
   bw.appendChild(qi);bw.appendChild(ab);c.appendChild(bw)}
- if(pr.split&&pr.items.length&&!single){c.appendChild(el('h2',null,'ซื้อแยกชิ้น'));
-  var tb=el('table'),th=el('thead'),hr=el('tr');['ไอเทม','ชิ้นละ','จำนวน','รวม'].forEach(function(h,i){var x=el('th',null,h);if(!i)x.style.textAlign='left';hr.appendChild(x)});th.appendChild(hr);tb.appendChild(th);
-  var bd=el('tbody'),outs=[],tot=el('b',null,'฿0');
-  function sum(){var s=0;outs.forEach(function(o){var raw=String(o.inp.value).replace(/[^0-9]/g,'');var q=raw?parseInt(raw,10):0;if(q>o.max){q=o.max;o.warn.textContent='มีแค่ '+f(o.max);}else o.warn.textContent='';var nv=q?String(q):(raw===''?'':'0');if(o.inp.value!==nv)o.inp.value=nv;var v=q*o.unit;o.td.textContent=q?'฿'+f(v,2):'–';s+=v});tot.textContent='฿'+f(Math.ceil(s-1e-9))}
-  pr.items.forEach(function(it){var tr=el('tr'),a=el('td'),d=el('div','it');d.appendChild(img(it.icon,it.full));d.appendChild(el('span',null,it.name));a.appendChild(d);a.style.textAlign='left';
-   var u=el('td',null,'฿'+f(it.unit,2)),qt=el('td'),inp=el('input');inp.inputMode='numeric';inp.maxLength=5;inp.placeholder='0';inp.setAttribute('aria-label','จำนวน '+it.name);qt.appendChild(inp);var r=el('td',null,'–');
-   tr.appendChild(a);tr.appendChild(u);tr.appendChild(qt);tr.appendChild(r);bd.appendChild(tr);var mx=pr.stock!=null?Math.max(0,pr.stock)*it.qty:99999;if(mx<=0)inp.disabled=true;var wn=el('div','warnq');qt.appendChild(wn);outs.push({inp:inp,unit:it.unit,td:r,max:mx,warn:wn});inp.addEventListener('input',sum)});
-  tb.appendChild(bd);var w=el('div');w.style.overflowX='auto';w.appendChild(tb);c.appendChild(w);
-  var tt=el('div','tot');tt.appendChild(el('span',null,'รวม (ปัดขึ้นเป็นบาท)'));tt.appendChild(tot);c.appendChild(tt);
-  c.appendChild(el('div','sm','ซื้อยกเซตคุ้มกว่าซื้อแยก'));
-  if(payOn()){var pb=el('button','add','ใส่ชิ้นที่เลือกลงตะกร้า');pb.style.marginTop='10px';pb.addEventListener('click',function(){var n=0,bad='';outs.forEach(function(o,ii){var q=parseInt(o.inp.value,10)||0;if(!q)return;var mx=o.max-used('piece',pr.id,ii);if(q>mx){bad=pr.items[ii].name;return}addLine({k:'piece',id:pr.id,ii:ii,qty:q});o.inp.value='';n++});sum();if(bad)toast(bad+' เกินจำนวนที่มี');else if(!n)toast('ใส่จำนวนชิ้นก่อน')});c.appendChild(pb)}}
+ if(pr.split&&pr.items.length&&!single){var tg=el('button','sptog','หรือเลือกซื้อแยกชิ้น ▾');tg.type='button';var sp=el('div','split');sp.hidden=true;tg.addEventListener('click',function(){sp.hidden=!sp.hidden;tg.textContent=sp.hidden?'หรือเลือกซื้อแยกชิ้น ▾':'ซ่อนการซื้อแยกชิ้น ▴';tg.classList.toggle('on',!sp.hidden)});c.appendChild(tg);c.appendChild(sp);
+  var outs=[],tot=el('b',null,'฿0');
+  function sum(){var s=0;outs.forEach(function(o){var raw=String(o.inp.value).replace(/[^0-9]/g,'');var q=raw?parseInt(raw,10):0;if(q>o.max){q=o.max;o.warn.textContent='มีแค่ '+f(o.max);}else o.warn.textContent='';var nv=q?String(q):(raw===''?'':'0');if(o.inp.value!==nv)o.inp.value=nv;var v=q*o.unit;o.td.textContent=q?'฿'+f(v,2):'';o.row.classList.toggle('pick',q>0);s+=v});tot.textContent='฿'+f(Math.ceil(s-1e-9))}
+  pr.items.forEach(function(it){var row=el('div','pli');var ic=el('div','pic');ic.appendChild(img(it.icon,it.full));row.appendChild(ic);
+   var nm=el('div','pln');nm.appendChild(el('b',null,it.name));nm.appendChild(el('small',null,'฿'+f(it.unit,2)+' / ชิ้น'));var wn=el('div','warnq');nm.appendChild(wn);row.appendChild(nm);
+   var mx=pr.stock!=null?Math.max(0,pr.stock)*it.qty:99999;
+   var st=el('div','step'),mi=el('button',null,'−'),inp=el('input'),pl=el('button',null,'+');mi.type=pl.type='button';mi.setAttribute('aria-label','ลด');pl.setAttribute('aria-label','เพิ่ม');inp.inputMode='numeric';inp.maxLength=5;inp.placeholder='0';inp.setAttribute('aria-label','จำนวน '+it.name);
+   var stp=it.qty>=100?10:1;mi.addEventListener('click',function(){inp.value=Math.max(0,(parseInt(inp.value,10)||0)-stp);sum()});pl.addEventListener('click',function(){inp.value=(parseInt(inp.value,10)||0)+stp;sum()});
+   st.appendChild(mi);st.appendChild(inp);st.appendChild(pl);row.appendChild(st);var r=el('div','plt');row.appendChild(r);
+   if(mx<=0){inp.disabled=mi.disabled=pl.disabled=true}outs.push({inp:inp,unit:it.unit,td:r,max:mx,warn:wn,row:row});inp.addEventListener('input',sum);sp.appendChild(row)});
+  if(pr.items.some(function(it){return it.qty>=100}))sp.appendChild(el('div','sm','ปุ่ม − / + เพิ่มลดทีละ 10 · พิมพ์จำนวนเองได้'));
+  var bar=el('div','spbar'),tw=el('div');tw.appendChild(el('small',null,'รวมซื้อแยก (ปัดขึ้น)'));tw.appendChild(tot);bar.appendChild(tw);
+  if(payOn()){var pb=el('button','add','ใส่ตะกร้า');pb.addEventListener('click',function(){var n=0,bad='';outs.forEach(function(o,ii){var q=parseInt(o.inp.value,10)||0;if(!q)return;var mx=o.max-used('piece',pr.id,ii);if(q>mx){bad=pr.items[ii].name;return}addLine({k:'piece',id:pr.id,ii:ii,qty:q});o.inp.value='';n++});sum();if(bad)toast(bad+' เกินจำนวนที่มี');else if(!n)toast('ใส่จำนวนชิ้นก่อน')});bar.appendChild(pb)}
+  sp.appendChild(bar);sp.appendChild(el('div','sm','ซื้อยกเซตคุ้มกว่าซื้อแยก'))}
  box.appendChild(c)})}
 var cart=[];try{cart=JSON.parse(localStorage.getItem('shop_cart')||'[]')}catch(x){cart=[]}
 function keep(){try{localStorage.setItem('shop_cart',JSON.stringify(cart))}catch(x){}}
@@ -318,7 +331,8 @@ $('newOrder').addEventListener('click',function(){if(this.dataset.arm){CUR=null;
 var TOK='';try{TOK=localStorage.getItem('shop_tok')||''}catch(x){}
 var ME=null,amode='login',rot=0,spinning=false;
 function keepT(){try{if(TOK)localStorage.setItem('shop_tok',TOK);else localStorage.removeItem('shop_tok')}catch(x){}}
-function acctUI(){var on=payOn();$('acct').hidden=!on;$('tabA').hidden=!on;$('acct').textContent=ME?ME.user+' · '+fp(ME.points)+' แต้ม':'เข้าสู่ระบบ';
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#joinBar')){$('acct').click()}});
+function acctUI(){var on=payOn();$('acct').hidden=!on;$('tabA').hidden=!on;$('acct').textContent=ME?'👤 '+ME.user+' · '+fp(ME.points)+' แต้ม':'👤 เข้าสู่ระบบ';$('acct').classList.toggle('in',!!ME);var jb=$('joinBar');if(jb)jb.hidden=!on||!!ME;
  var h=$('ptHint');if(h){var per=D.per||100;h.textContent=ME?('ยอด ฿'+per+' = 1 แต้ม · คำสั่งซื้อนี้จะได้ '+f(Math.floor(cartTotal()/per))+' แต้ม เข้าบัญชี '+ME.user+' เมื่อร้านยืนยัน'):('เข้าสู่ระบบก่อนสั่ง เพื่อสะสมแต้ม (ทุก ฿'+per+' = 1 แต้ม) ไว้หมุนวงล้อ — กดปุ่มมุมขวาบน')}}
 function refreshMe(cb){MKMINE=null;if(!TOK){ME=null;acctUI();if(cb)cb();return}api('me',{token:TOK},function(r){if(r&&r.ok){ME=r}else{ME=null;TOK='';keepT()}acctUI();if(view==='a')renderA();if(cb)cb()},function(){acctUI();if(cb)cb()})}
 function setAM(m){amode=m;document.querySelectorAll('[data-am]').forEach(function(b){b.classList.toggle('on',b.dataset.am===m)});$('regOnly').hidden=m!=='reg';$('aGo').textContent=m==='reg'?'สมัครสมาชิก':'เข้าสู่ระบบ';$('aPass').autocomplete=m==='reg'?'new-password':'current-password';$('aErr').textContent=''}
@@ -394,6 +408,7 @@ function openFromLink(){getParams(function(p){if(!p.o||!p.k)return;api('order',{
 // ===== ซูมรูป (ใช้กับรูปทั้งเว็บ) =====
 function zoom(src){if(!src)return;var l=$('lbImg');delete l.dataset.fb;l.src=src;$('lb').hidden=false}
 imgFb($('lbImg'));
+$('lbImg').addEventListener('load',function(){var l=this,n=l.naturalWidth;l.style.width=n&&n<320?Math.min(n*2,window.innerWidth*0.92)+'px':''});
 $('lb').addEventListener('click',function(e){if(e.target!==$('lbImg'))$('lb').hidden=true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('lb').hidden=true;$('mkD').hidden=true}});
 document.addEventListener('click',function(e){var im=e.target.closest&&e.target.closest('img.zoom');if(im){e.preventDefault();e.stopPropagation();zoom(im.dataset.full||im.src)}},true);
